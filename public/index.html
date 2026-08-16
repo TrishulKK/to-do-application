@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow — Organized Productivity</title>
+  <meta name="description" content="TaskFlow — the smart, AI-powered task manager that keeps you focused and productive."/>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'error': '#ba1a1a', 'outline': '#76777d', 'on-error': '#ffffff',
+            'secondary-fixed': '#dbe1ff', 'secondary-fixed-dim': '#b4c5ff',
+            'secondary-container': '#316bf3', 'primary-fixed': '#dae2fd',
+            'surface-container-lowest': '#ffffff', 'on-tertiary': '#ffffff',
+            'primary-fixed-dim': '#bec6e0', 'inverse-primary': '#bec6e0',
+            'on-tertiary-fixed': '#002113', 'on-background': '#0b1c30',
+            'primary-container': '#131b2e', 'surface-bright': '#f8f9ff',
+            'surface-container-highest': '#d3e4fe', 'on-surface': '#0b1c30',
+            'tertiary-fixed': '#6ffbbe', 'secondary': '#0051d5',
+            'surface': '#f8f9ff', 'surface-container': '#e5eeff',
+            'surface-container-low': '#eff4ff', 'surface-variant': '#d3e4fe',
+            'tertiary-container': '#002113', 'inverse-on-surface': '#eaf1ff',
+            'on-secondary-container': '#fefcff', 'on-primary': '#ffffff',
+            'on-surface-variant': '#45464d', 'on-error-container': '#93000a',
+            'on-primary-fixed': '#131b2e', 'error-container': '#ffdad6',
+            'inverse-surface': '#213145', 'tertiary': '#000000',
+            'primary': '#000000', 'surface-container-high': '#dce9ff',
+            'surface-tint': '#565e74', 'tertiary-fixed-dim': '#4edea3',
+            'surface-dim': '#cbdbf5', 'on-secondary-fixed-variant': '#003ea8',
+            'on-tertiary-fixed-variant': '#005236', 'on-secondary-fixed': '#00174b',
+            'on-primary-container': '#7c839b', 'outline-variant': '#c6c6cd',
+            'on-tertiary-container': '#009668', 'on-primary-fixed-variant': '#3f465c',
+            'on-secondary': '#ffffff', 'background': '#f8f9ff'
+          },
+          fontFamily: {
+            'display': ['Hanken Grotesk'], 'headline-lg': ['Hanken Grotesk'],
+            'headline-md': ['Hanken Grotesk'], 'body-lg': ['Inter'],
+            'body-md': ['Inter'], 'label-md': ['Inter'], 'label-sm': ['Inter']
+          },
+          fontSize: {
+            'display': ['48px', { lineHeight: '56px', letterSpacing: '-0.02em', fontWeight: '700' }],
+            'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.01em', fontWeight: '600' }],
+            'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+            'body-lg': ['18px', { lineHeight: '28px', fontWeight: '400' }],
+            'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+            'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.05em', fontWeight: '600' }],
+          },
+          spacing: {
+            'xs': '4px', 'sm': '8px', 'md': '16px', 'lg': '24px',
+            'xl': '32px', 'container-max': '1024px', 'gutter': '20px'
+          },
+          borderRadius: { 'DEFAULT': '0.125rem', 'lg': '0.25rem', 'xl': '0.5rem', 'full': '0.75rem' }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { -webkit-font-smoothing: antialiased; background: #f8f9ff; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: middle; }
+    .fill-icon { font-variation-settings: 'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+
+    /* Task cards */
+    .task-card { transition: transform 0.15s ease, box-shadow 0.15s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+    .task-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.09); }
+    .task-card-enter { animation: slideIn 0.25s ease forwards; }
+    .task-card-leave { animation: slideOut 0.2s ease forwards; }
+    @keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(24px); } }
+
+    /* Progress bar */
+    .progress-bar-fill { transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+
+    /* Sidebar slide */
+    .sidebar-link { transition: background 0.15s, transform 0.15s; }
+    .sidebar-link:hover { transform: translateX(3px); }
+
+    /* View transition */
+    .view { display:none; }
+    .view.active { display:block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    /* Toast */
+    #toast-container { position:fixed; top:80px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+    .toast { background:#131b2e; color:#fff; border-radius:12px; padding:12px 18px; font-size:14px; font-family:Inter,sans-serif;
+      display:flex; align-items:center; gap:10px; box-shadow:0 8px 32px rgba(0,0,0,0.18);
+      animation: toastIn 0.3s ease; pointer-events:all; min-width:240px; max-width:360px; }
+    .toast.success { background:#002113; border-left:3px solid #4edea3; }
+    .toast.error   { background:#93000a; border-left:3px solid #ffdad6; }
+    .toast.info    { background:#131b2e; border-left:3px solid #316bf3; }
+    @keyframes toastIn { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:translateX(0); } }
+
+    /* Modal */
+    .modal-backdrop { position:fixed; inset:0; background:rgba(11,28,48,0.55); z-index:1000; display:none; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+    .modal-backdrop.open { display:flex; animation: fadeIn 0.2s ease; }
+    .modal-box { background:#fff; border-radius:16px; width:90%; max-width:540px; padding:32px; box-shadow:0 24px 64px rgba(0,0,0,0.18); animation: scaleIn 0.2s ease; }
+    @keyframes scaleIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+
+    /* Auth screen */
+    #auth-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#eff4ff 0%,#f8f9ff 50%,#e5eeff 100%); }
+    .auth-card { background:#fff; border-radius:20px; padding:40px; width:90%; max-width:440px; box-shadow:0 16px 64px rgba(0,81,213,0.12); }
+
+    /* Focus mode */
+    .focus-mode aside { opacity:0.08; pointer-events:none; transition:opacity 0.4s; }
+
+    /* Chart bars */
+    .chart-bar { transition: height 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+    /* Priority indicator */
+    .priority-high  { border-left: 4px solid #ba1a1a; }
+    .priority-medium { border-left: 4px solid #0051d5; }
+    .priority-low   { border-left: 4px solid #009668; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width:6px; height:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:#c6c6cd; border-radius:10px; }
+    ::-webkit-scrollbar-thumb:hover { background:#76777d; }
+
+    /* Mobile bottom nav */
+    @media (max-width:768px) {
+      #main-wrapper { padding-bottom:72px; }
+    }
+
+    /* AI badge pulse */
+    .ai-pulse { animation: aiPulse 2s ease infinite; }
+    @keyframes aiPulse { 0%,100% { box-shadow:0 0 0 0 rgba(0,81,213,0.3); } 50% { box-shadow:0 0 0 6px rgba(0,81,213,0); } }
+  </style>
+</head>
+
+<body class="font-body-md text-on-surface">
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  AUTH SCREEN                                                          -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <!-- Logo -->
+    <div class="flex items-center gap-3 mb-8">
+      <div class="w-10 h-10 bg-secondary rounded-xl flex items-center justify-center">
+        <span class="material-symbols-outlined text-white fill-icon">task_alt</span>
+      </div>
+      <span class="text-headline-md font-headline-md font-bold text-primary">TaskFlow</span>
+    </div>
+
+    <!-- Tab switcher -->
+    <div class="flex border border-outline-variant rounded-xl p-1 mb-6 bg-surface-container-low">
+      <button id="tab-login" onclick="switchAuthTab('login')"
+        class="flex-1 py-2 text-label-md rounded-lg font-semibold transition-all bg-white shadow-sm text-secondary">
+        Sign In
+      </button>
+      <button id="tab-register" onclick="switchAuthTab('register')"
+        class="flex-1 py-2 text-label-md rounded-lg font-semibold transition-all text-on-surface-variant">
+        Create Account
+      </button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <h1 class="text-headline-md font-headline-md text-on-surface mb-1">Welcome back</h1>
+      <p class="text-label-md text-on-surface-variant mb-6">Sign in to your workspace</p>
+
+      <div class="flex flex-col gap-4">
+        <div>
+          <label class="text-label-sm text-on-surface-variant mb-1 block uppercase tracking-wide">Email</label>
+          <input id="login-email" type="email" placeholder="you@example.com" required autocomplete="email"
+            class="w-full border border-outline-variant rounded-xl px-4 py-3 text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all"/>
+        </div>
+        <div>
+          <label class="text-label-sm text-on-surface-variant mb-1 block uppercase tracking-wide">Password</label>
+          <div class="relative">
+            <input id="login-password" type="password" placeholder="••••••••" required autocomplete="current-password"
+              class="w-full border border-outline-variant rounded-xl px-4 py-3 text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all pr-12"/>
+            <button type="button" onclick="togglePasswordVis('login-password', this)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-secondary">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+        </div>
+        <div id="login-error" class="hidden text-label-sm text-error bg-error-container px-3 py-2 rounded-lg"></div>
+        <button type="submit" id="login-btn"
+          class="w-full bg-secondary text-on-secondary py-3 rounded-xl text-label-md font-bold hover:bg-secondary/90 active:scale-[0.98] transition-all shadow-md mt-1">
+          Sign In
+        </button>
+      </div>
+    </form>
+
+    <!-- Register Form -->
+    <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+      <h1 class="text-headline-md font-headline-md text-on-surface mb-1">Create your account</h1>
+      <p class="text-label-md text-on-surface-variant mb-6">Start organizing with AI-powered task management</p>
+
+      <div class="flex flex-col gap-4">
+        <div>
+          <label class="text-label-sm text-on-surface-variant mb-1 block uppercase tracking-wide">Full Name</label>
+          <input id="reg-name" type="text" placeholder="Alex Johnson" required
+            class="w-full border border-outline-variant rounded-xl px-4 py-3 text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all"/>
+        </div>
+        <div>
+          <label class="text-label-sm text-on-surface-variant mb-1 block uppercase tracking-wide">Email</label>
+          <input id="reg-email" type="email" placeholder="you@example.com" required
+            class="w-full border border-outline-variant rounded-xl px-4 py-3 text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all"/>
+        </div>
+        <div>
+          <label class="text-label-sm text-on-surface-variant mb-1 block uppercase tracking-wide">Password <span class="normal-case font-normal">(min 8 chars)</span></label>
+          <div class="relative">
+            <input id="reg-password" type="password" placeholder="Create a strong password" required minlength="8"
+              class="w-full border border-outline-variant rounded-xl px-4 py-3 text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all pr-12"/>
+            <button type="button" onclick="togglePasswordVis('reg-password', this)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-secondary">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+        </div>
+        <div id="reg-error" class="hidden text-label-sm text-error bg-error-container px-3 py-2 rounded-lg"></div>
+        <button type="submit" id="reg-btn"
+          class="w-full bg-secondary text-on-secondary py-3 rounded-xl text-label-md font-bold hover:bg-secondary/90 active:scale-[0.98] transition-all shadow-md mt-1">
+          Create Account
+        </button>
+      </div>
+    </form>
+
+    <p class="text-label-sm text-on-surface-variant text-center mt-6">
+      Secured with bcrypt + JWT · Data stored locally
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  MAIN APP (hidden until authenticated)                                -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="app" class="hidden">
+
+  <!-- Top Nav -->
+  <nav id="topnav" class="w-full h-16 bg-surface border-b border-outline-variant fixed top-0 z-50">
+    <div class="flex justify-between items-center max-w-[1280px] mx-auto px-lg h-full">
+      <div class="flex items-center gap-xl">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center">
+            <span class="material-symbols-outlined text-white fill-icon text-[18px]">task_alt</span>
+          </div>
+          <span class="text-headline-md font-headline-md font-bold text-primary">TaskFlow</span>
+        </div>
+        <div class="hidden md:flex items-center gap-lg">
+          <a href="#" onclick="showView('dashboard')" id="nav-dashboard"
+            class="nav-link text-body-md text-on-surface-variant hover:text-secondary transition-colors font-medium">Dashboard</a>
+          <a href="#" onclick="showView('active')" id="nav-active"
+            class="nav-link text-body-md text-on-surface-variant hover:text-secondary transition-colors font-medium">Active</a>
+          <a href="#" onclick="showView('completed')" id="nav-completed"
+            class="nav-link text-body-md text-on-surface-variant hover:text-secondary transition-colors font-medium">Completed</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-md">
+        <!-- Search -->
+        <div class="relative hidden lg:block">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+          <input id="global-search" type="text" placeholder="Search tasks…" oninput="handleSearch(this.value)"
+            class="bg-surface-container-low border border-outline-variant rounded-xl pl-10 pr-4 py-2 text-label-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all w-52"/>
+        </div>
+        <!-- Notifications -->
+        <button id="notif-btn" onclick="toggleNotifications()"
+          class="p-2 rounded-full hover:bg-surface-container-low transition-all relative" aria-label="Notifications">
+          <span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+          <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+        </button>
+        <!-- User avatar -->
+        <button onclick="toggleUserMenu()"
+          class="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-bold text-sm hover:bg-secondary/90 transition-all"
+          id="user-avatar-btn" aria-label="User menu">
+          <span id="user-initials">U</span>
+        </button>
+        <!-- User menu dropdown -->
+        <div id="user-menu" class="hidden absolute right-4 top-16 bg-white border border-outline-variant rounded-xl shadow-xl py-2 min-w-48 z-50">
+          <div class="px-4 py-2 border-b border-outline-variant">
+            <p class="text-label-md font-semibold text-on-surface" id="menu-user-name">User</p>
+            <p class="text-label-sm text-on-surface-variant" id="menu-user-email">email@example.com</p>
+          </div>
+          <a href="#" onclick="showView('dashboard'); toggleUserMenu();" class="flex items-center gap-2 px-4 py-2 text-label-md text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]">dashboard</span> Dashboard
+          </a>
+          <hr class="border-outline-variant my-1"/>
+          <button onclick="handleLogout()" class="w-full flex items-center gap-2 px-4 py-2 text-label-md text-error hover:bg-error-container/30">
+            <span class="material-symbols-outlined text-[18px]">logout</span> Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Global progress bar -->
+  <div class="fixed top-16 right-0 left-0 md:left-64 h-0.5 bg-surface-container-high z-40">
+    <div id="global-progress" class="h-full bg-tertiary-fixed-dim progress-bar-fill" style="width:0%"></div>
+  </div>
+
+  <!-- Layout wrapper -->
+  <div id="main-wrapper" class="flex pt-16 min-h-screen">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="hidden md:flex flex-col w-64 fixed left-0 top-16 bottom-0 bg-surface-container-low border-r border-outline-variant py-lg px-md overflow-y-auto">
+      <div class="px-md mb-lg">
+        <h2 class="text-label-sm font-bold text-secondary uppercase tracking-wider">Collections</h2>
+        <p class="text-label-sm text-on-surface-variant mt-0.5">Manage your focus</p>
+      </div>
+
+      <nav class="flex flex-col gap-xs flex-1">
+        <button onclick="showView('dashboard')" id="sb-dashboard"
+          class="sidebar-link flex items-center gap-md px-md py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high w-full text-left">
+          <span class="material-symbols-outlined">list</span>
+          <span class="text-label-md">All Tasks</span>
+        </button>
+        <button onclick="showView('active')" id="sb-active"
+          class="sidebar-link flex items-center gap-md px-md py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high w-full text-left">
+          <span class="material-symbols-outlined">pending_actions</span>
+          <span class="text-label-md">Active</span>
+        </button>
+        <button onclick="showView('completed')" id="sb-completed"
+          class="sidebar-link flex items-center gap-md px-md py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high w-full text-left">
+          <span class="material-symbols-outlined">task_alt</span>
+          <span class="text-label-md">Completed</span>
+        </button>
+
+        <div class="h-px bg-outline-variant my-2"></div>
+        <p class="text-label-sm text-on-surface-variant px-md uppercase tracking-wider font-bold mb-1">Categories</p>
+        <div id="sidebar-categories" class="flex flex-col gap-xs"></div>
+      </nav>
+
+      <div class="mt-auto">
+        <button onclick="openCategoryModal()"
+          class="w-full flex items-center justify-center gap-sm bg-secondary text-on-secondary py-3 rounded-xl font-bold hover:bg-secondary/90 transition-all shadow-sm text-label-md mb-lg">
+          <span class="material-symbols-outlined text-[18px]">add</span> New Category
+        </button>
+        <div class="flex flex-col gap-xs pt-sm border-t border-outline-variant">
+          <button onclick="handleLogout()" class="sidebar-link flex items-center gap-md px-md py-2 text-on-surface-variant hover:bg-surface-container-high rounded-xl text-label-md">
+            <span class="material-symbols-outlined">logout</span> Sign Out
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main id="main-content" class="flex-1 md:ml-64 overflow-y-auto">
+
+      <!-- ── DASHBOARD VIEW ───────────────────────────────────────────── -->
+      <div id="view-dashboard" class="view active max-w-container-max mx-auto px-lg py-xl">
+        <header class="mb-xl">
+          <h1 class="font-headline-lg text-headline-lg text-on-surface">All Tasks</h1>
+          <p id="dash-subtitle" class="text-body-md text-on-surface-variant mt-1">Loading your tasks…</p>
+        </header>
+
+        <!-- Add task input -->
+        <div id="add-task-box" class="bg-surface-container-lowest rounded-xl p-md mb-xl border border-outline-variant shadow-sm ring-1 ring-black/5">
+          <div class="flex items-center gap-md">
+            <div class="p-2.5 bg-surface-container-low rounded-xl text-secondary">
+              <span class="material-symbols-outlined">edit_note</span>
+            </div>
+            <input id="task-input-dash" type="text" placeholder="Add a new task… (AI will auto-detect priority & category)"
+              class="flex-1 text-body-lg border-none focus:ring-0 bg-transparent placeholder:text-on-surface-variant/40"
+              onkeydown="if(event.key==='Enter')addTask('dash')"/>
+            <div class="flex items-center gap-sm">
+              <!-- Due date quick pick -->
+              <input id="task-date-dash" type="date"
+                class="hidden md:block text-label-sm border border-outline-variant rounded-lg px-2 py-1.5 text-on-surface-variant focus:outline-none focus:border-secondary"/>
+              <!-- Category quick pick -->
+              <select id="task-cat-dash"
+                class="hidden md:block text-label-sm border border-outline-variant rounded-lg px-2 py-1.5 text-on-surface-variant focus:outline-none focus:border-secondary bg-white max-w-28">
+                <option value="">Category…</option>
+              </select>
+              <!-- AI badge -->
+              <div class="relative group">
+                <div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center cursor-help ai-pulse" title="AI Smart Analysis Active">
+                  <span class="text-[13px]">🤖</span>
+                </div>
+                <div class="hidden group-hover:block absolute right-0 top-9 bg-primary-container text-on-primary-container text-label-sm px-3 py-2 rounded-lg w-48 shadow-lg z-10">
+                  AI auto-detects priority & category from your task text
+                </div>
+              </div>
+              <button onclick="addTask('dash')"
+                class="w-10 h-10 flex items-center justify-center bg-secondary text-on-secondary rounded-xl hover:bg-secondary/90 transition-all shadow-md active:scale-95">
+                <span class="material-symbols-outlined">add</span>
+              </button>
+            </div>
+          </div>
+          <!-- AI suggestion bar -->
+          <div id="ai-suggestion-dash" class="hidden mt-3 pt-3 border-t border-outline-variant flex items-center gap-3 flex-wrap">
+            <span class="text-label-sm text-on-surface-variant">🤖 AI suggests:</span>
+            <span id="ai-priority-dash" class="text-label-sm px-2 py-0.5 rounded-full font-semibold"></span>
+            <span id="ai-category-dash" class="text-label-sm px-2 py-0.5 rounded-full"></span>
+            <span id="ai-date-dash" class="text-label-sm text-on-surface-variant"></span>
+            <button onclick="applyAiSuggestion('dash')" class="text-label-sm text-secondary font-semibold hover:underline">Apply</button>
+            <button onclick="dismissAiSuggestion('dash')" class="text-label-sm text-on-surface-variant hover:text-on-surface">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="flex items-center gap-sm mb-lg flex-wrap">
+          <span class="text-label-sm text-on-surface-variant font-semibold uppercase tracking-wider">Filter:</span>
+          <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1 text-label-md rounded-full bg-secondary text-on-secondary">All</button>
+          <button onclick="setFilter('high')" id="filter-high" class="filter-btn px-3 py-1 text-label-md rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest">🔴 High</button>
+          <button onclick="setFilter('medium')" id="filter-medium" class="filter-btn px-3 py-1 text-label-md rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest">🔵 Medium</button>
+          <button onclick="setFilter('low')" id="filter-low" class="filter-btn px-3 py-1 text-label-md rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest">🟢 Low</button>
+          <div class="flex-1"></div>
+          <select id="cat-filter" onchange="setCategoryFilter(this.value)"
+            class="text-label-sm border border-outline-variant rounded-lg px-2 py-1 focus:outline-none focus:border-secondary bg-white">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+
+        <!-- Task list -->
+        <div id="task-list-dash" class="flex flex-col gap-sm"></div>
+
+        <!-- Empty state -->
+        <div id="empty-dash" class="hidden flex-col items-center justify-center py-20 text-center">
+          <span class="material-symbols-outlined text-[80px] text-surface-container-highest mb-4">task_alt</span>
+          <h3 class="text-headline-md font-headline-md text-on-surface mb-2">All clear!</h3>
+          <p class="text-body-md text-on-surface-variant max-w-xs">Add your first task above to get started.</p>
+        </div>
+
+        <!-- Stats bento grid -->
+        <div class="mt-xl grid grid-cols-1 md:grid-cols-3 gap-lg">
+          <div class="bg-surface-container-high rounded-xl p-lg flex flex-col justify-between h-40 border border-outline-variant">
+            <span class="text-label-sm font-bold text-on-surface-variant uppercase tracking-wider">Completion Rate</span>
+            <div class="flex items-baseline gap-sm">
+              <span id="stat-rate" class="text-display font-display text-secondary">0%</span>
+              <span class="text-label-sm text-on-tertiary-container font-bold">This week</span>
+            </div>
+          </div>
+          <div class="bg-primary-container text-on-primary rounded-xl p-lg flex flex-col justify-between h-40 border border-outline-variant">
+            <span class="text-label-sm font-bold opacity-70 uppercase tracking-wider">🔥 Streak</span>
+            <div class="flex items-baseline gap-sm">
+              <span id="stat-streak" class="text-display font-display text-primary-fixed">0</span>
+              <span class="text-label-sm opacity-80">days</span>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest rounded-xl p-lg flex flex-col justify-between h-40 border border-outline-variant shadow-sm">
+            <div class="flex justify-between items-start">
+              <span class="text-label-sm font-bold text-on-surface-variant uppercase tracking-wider">Upcoming</span>
+              <span id="stat-overdue-badge" class="hidden px-2 py-0.5 bg-error-container text-error text-label-sm font-bold rounded-full"></span>
+            </div>
+            <div>
+              <p id="stat-upcoming-title" class="font-body-md font-bold text-on-surface">No upcoming</p>
+              <p id="stat-upcoming-time" class="text-label-sm text-on-surface-variant"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly chart -->
+        <div class="mt-lg bg-surface-container-lowest rounded-xl p-lg border border-outline-variant shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Weekly Completions</h3>
+            <span id="stat-total" class="text-label-sm text-on-tertiary-container font-bold"></span>
+          </div>
+          <div id="weekly-chart" class="flex items-end gap-2 h-24"></div>
+          <div id="weekly-labels" class="flex gap-2 mt-1"></div>
+        </div>
+      </div>
+
+      <!-- ── ACTIVE TASKS VIEW ────────────────────────────────────────── -->
+      <div id="view-active" class="view max-w-container-max mx-auto px-lg py-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-xl gap-md">
+          <div>
+            <h1 class="font-headline-lg text-headline-lg text-on-surface">Active Tasks</h1>
+            <div class="flex items-center gap-sm mt-2">
+              <div class="w-48 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+                <div id="active-progress" class="h-full bg-tertiary-fixed-dim progress-bar-fill" style="width:0%"></div>
+              </div>
+              <span id="active-count" class="text-label-sm text-on-surface-variant">0 items</span>
+            </div>
+          </div>
+          <!-- Focus mode toggle -->
+          <div class="flex items-center gap-md bg-white px-md py-sm rounded-full border border-outline-variant shadow-sm">
+            <span class="text-label-md text-on-surface font-medium">Focus Mode</span>
+            <button id="focusToggle" onclick="toggleFocusMode()"
+              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 bg-outline-variant"
+              role="switch" aria-checked="false">
+              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 translate-x-0"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Add task for active view -->
+        <div class="mb-xl relative group">
+          <input id="task-input-active" type="text" placeholder="Add a new active task…"
+            class="w-full bg-white border-b-2 border-outline-variant px-md py-lg text-body-lg focus:outline-none focus:border-secondary transition-colors placeholder:text-on-surface-variant/40"
+            onkeydown="if(event.key==='Enter')addTask('active')"/>
+          <div class="absolute right-md top-1/2 -translate-y-1/2 flex gap-sm">
+            <button onclick="addTask('active')" class="p-2 hover:text-secondary transition-colors" aria-label="Add task">
+              <span class="material-symbols-outlined text-outline">add_circle</span>
+            </button>
+          </div>
+          <!-- AI suggestion for active -->
+          <div id="ai-suggestion-active" class="hidden mt-2 flex items-center gap-3 px-2 flex-wrap">
+            <span class="text-label-sm text-on-surface-variant">🤖</span>
+            <span id="ai-priority-active" class="text-label-sm px-2 py-0.5 rounded-full font-semibold"></span>
+            <span id="ai-category-active" class="text-label-sm px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant"></span>
+            <button onclick="applyAiSuggestion('active')" class="text-label-sm text-secondary font-semibold hover:underline">Apply</button>
+          </div>
+        </div>
+
+        <div id="task-list-active" class="flex flex-col gap-sm"></div>
+        <div id="empty-active" class="hidden flex-col items-center justify-center py-20 text-center">
+          <span class="material-symbols-outlined text-[80px] text-surface-container-highest mb-4">pending_actions</span>
+          <h3 class="text-headline-md font-headline-md text-on-surface mb-2">All clear!</h3>
+          <p class="text-body-md text-on-surface-variant">No active tasks right now. Great work!</p>
+        </div>
+      </div>
+
+      <!-- ── COMPLETED TASKS VIEW ────────────────────────────────────── -->
+      <div id="view-completed" class="view max-w-container-max mx-auto px-lg py-xl">
+        <div class="flex justify-between items-end mb-lg">
+          <div>
+            <h1 class="font-headline-lg text-headline-lg text-on-surface">Completed Tasks</h1>
+            <div class="flex items-center gap-sm mt-2">
+              <div class="h-1.5 w-32 bg-surface-container-high rounded-full overflow-hidden">
+                <div class="h-full w-full bg-tertiary-fixed-dim"></div>
+              </div>
+              <span class="text-label-sm text-on-tertiary-container font-bold">100% Done</span>
+            </div>
+          </div>
+          <button onclick="clearAllCompleted()"
+            class="flex items-center gap-xs px-md py-sm border border-outline-variant text-on-surface-variant rounded-xl hover:bg-error-container hover:text-on-error-container hover:border-error transition-all text-label-md font-medium">
+            <span class="material-symbols-outlined text-[18px]">delete_sweep</span> Clear All
+          </button>
+        </div>
+
+        <!-- Stats row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-md mb-xl">
+          <div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+            <span class="text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">Finished Today</span>
+            <div class="flex items-baseline gap-sm mt-md">
+              <span id="comp-today" class="text-headline-lg font-headline-lg text-on-surface">0</span>
+              <span class="text-label-sm text-on-tertiary-container font-bold">tasks</span>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+            <span class="text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">Total Completed</span>
+            <div class="flex items-baseline gap-sm mt-md">
+              <span id="comp-total" class="text-headline-lg font-headline-lg text-on-surface">0</span>
+              <span class="text-label-sm text-on-surface-variant">all time</span>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest p-lg rounded-xl border border-outline-variant/30 shadow-sm relative overflow-hidden">
+            <div class="relative z-10">
+              <span class="text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">Streak</span>
+              <div class="flex items-baseline gap-sm mt-md">
+                <span id="comp-streak" class="text-headline-lg font-headline-lg text-on-surface">0</span>
+                <span class="text-label-sm text-on-surface-variant">days</span>
+              </div>
+            </div>
+            <div class="absolute right-[-10px] bottom-[-10px] opacity-10">
+              <span class="material-symbols-outlined text-[80px]">workspace_premium</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="task-list-completed" class="flex flex-col gap-sm"></div>
+        <div id="empty-completed" class="hidden flex-col items-center justify-center py-20 text-center">
+          <span class="material-symbols-outlined text-[80px] text-surface-container-highest mb-4">check_circle</span>
+          <h3 class="text-headline-md font-headline-md text-on-surface mb-2">No completed tasks yet</h3>
+          <p class="text-body-md text-on-surface-variant">Complete some tasks and they'll appear here.</p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-outline-variant px-lg py-sm flex justify-around items-center z-50">
+    <button onclick="showView('dashboard')" id="mob-dashboard" class="mob-nav flex flex-col items-center gap-0.5 text-secondary">
+      <span class="material-symbols-outlined text-[22px]">list</span>
+      <span class="text-[10px] font-semibold">All</span>
+    </button>
+    <button onclick="showView('active')" id="mob-active" class="mob-nav flex flex-col items-center gap-0.5 text-on-surface-variant">
+      <span class="material-symbols-outlined text-[22px]">pending_actions</span>
+      <span class="text-[10px]">Active</span>
+    </button>
+    <button onclick="openAddModal()"
+      class="w-14 h-14 bg-secondary text-on-secondary rounded-full flex items-center justify-center shadow-xl -mt-8 hover:bg-secondary/90 active:scale-90 transition-transform">
+      <span class="material-symbols-outlined text-[28px]">add</span>
+    </button>
+    <button onclick="showView('completed')" id="mob-completed" class="mob-nav flex flex-col items-center gap-0.5 text-on-surface-variant">
+      <span class="material-symbols-outlined text-[22px]">task_alt</span>
+      <span class="text-[10px]">Done</span>
+    </button>
+    <button onclick="toggleUserMenu()" class="mob-nav flex flex-col items-center gap-0.5 text-on-surface-variant">
+      <span class="material-symbols-outlined text-[22px]">person</span>
+      <span class="text-[10px]">Profile</span>
+    </button>
+  </nav>
+
+</div><!-- /#app -->
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  MODALS                                                               -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+
+<!-- Edit / Add Task Modal -->
+<div id="task-modal" class="modal-backdrop" onclick="if(event.target===this)closeTaskModal()">
+  <div class="modal-box">
+    <div class="flex justify-between items-start mb-6">
+      <h2 id="task-modal-title" class="text-headline-md font-headline-md text-on-surface">Add Task</h2>
+      <button onclick="closeTaskModal()" class="text-on-surface-variant hover:text-on-surface p-1">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="flex flex-col gap-4">
+      <div>
+        <label class="text-label-sm text-on-surface-variant uppercase tracking-wide block mb-1">Title *</label>
+        <input id="modal-title" type="text" placeholder="What needs to be done?"
+          class="w-full border border-outline-variant rounded-xl px-4 py-3 text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all"
+          oninput="triggerModalAI()"/>
+        <div id="modal-ai-hint" class="hidden mt-2 flex items-center gap-2 text-label-sm text-on-surface-variant">
+          <span>🤖</span><span id="modal-ai-text"></span>
+        </div>
+      </div>
+      <div>
+        <label class="text-label-sm text-on-surface-variant uppercase tracking-wide block mb-1">Description</label>
+        <textarea id="modal-desc" rows="2" placeholder="Add details (optional)…"
+          class="w-full border border-outline-variant rounded-xl px-4 py-3 text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all resize-none"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-label-sm text-on-surface-variant uppercase tracking-wide block mb-1">Priority</label>
+          <select id="modal-priority"
+            class="w-full border border-outline-variant rounded-xl px-3 py-3 text-label-md focus:outline-none focus:border-secondary bg-white">
+            <option value="medium">🔵 Medium</option>
+            <option value="high">🔴 High</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-label-sm text-on-surface-variant uppercase tracking-wide block mb-1">Category</label>
+          <select id="modal-category"
+            class="w-full border border-outline-variant rounded-xl px-3 py-3 text-label-md focus:outline-none focus:border-secondary bg-white">
+            <option value="">None</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-label-sm text-on-surface-variant uppercase tracking-wide block mb-1">Due Date</label>
+        <input id="modal-due" type="datetime-local"
+          class="w-full border border-outline-variant rounded-xl px-4 py-3 text-label-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all"/>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-6">
+      <button onclick="closeTaskModal()"
+        class="flex-1 py-3 border border-outline-variant rounded-xl text-label-md text-on-surface-variant hover:bg-surface-container-low transition-all font-medium">
+        Cancel
+      </button>
+      <button onclick="saveTask()"
+        class="flex-1 py-3 bg-secondary text-on-secondary rounded-xl text-label-md font-bold hover:bg-secondary/90 active:scale-[0.98] transition-all shadow-md">
+        Save Task
+      </button>
+    </div>
+    <input type="hidden" id="modal-task-id"/>
+  </div>
+</div>
+
+<!-- Category Modal -->
+<div id="cat-modal" class="modal-backdrop" onclick="if(event.target===this)closeCategoryModal()">
+  <div class="modal-box" style="max-width:400px">
+    <div class="flex justify-between items-start mb-6">
+      <h2 class="text-headline-md font-headline-md text-on-surface">New Category</h2>
+      <button onclick="closeCategoryModal()" class="text-on-surface-variant hover:text-on-surface p-1">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="flex flex-col gap-4">
+      <div>
+        <label class="text-label-sm text-on-surface-variant uppercase tracking-wide block mb-1">Name *</label>
+        <input id="cat-name" type="text" placeholder="e.g. Finance, Health, Hobbies"
+          class="w-full border border-outline-variant rounded-xl px-4 py-3 text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all"/>
+      </div>
+      <div>
+        <label class="text-label-sm text-on-surface-variant uppercase tracking-wide block mb-1">Color</label>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="selectCatColor('#0051d5',this)" class="cat-color w-8 h-8 rounded-full border-2 border-transparent hover:scale-110 transition-all" style="background:#0051d5" data-color="#0051d5"></button>
+          <button onclick="selectCatColor('#009668',this)" class="cat-color w-8 h-8 rounded-full border-2 border-transparent hover:scale-110 transition-all" style="background:#009668" data-color="#009668"></button>
+          <button onclick="selectCatColor('#ba1a1a',this)" class="cat-color w-8 h-8 rounded-full border-2 border-transparent hover:scale-110 transition-all" style="background:#ba1a1a" data-color="#ba1a1a"></button>
+          <button onclick="selectCatColor('#7c4dff',this)" class="cat-color w-8 h-8 rounded-full border-2 border-transparent hover:scale-110 transition-all" style="background:#7c4dff" data-color="#7c4dff"></button>
+          <button onclick="selectCatColor('#f59e0b',this)" class="cat-color w-8 h-8 rounded-full border-2 border-transparent hover:scale-110 transition-all" style="background:#f59e0b" data-color="#f59e0b"></button>
+          <button onclick="selectCatColor('#ec4899',this)" class="cat-color w-8 h-8 rounded-full border-2 border-transparent hover:scale-110 transition-all" style="background:#ec4899" data-color="#ec4899"></button>
+          <input id="cat-color-custom" type="color" value="#0051d5" class="w-8 h-8 rounded-full border border-outline-variant cursor-pointer p-0" title="Custom color"/>
+        </div>
+        <input type="hidden" id="cat-color" value="#0051d5"/>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-6">
+      <button onclick="closeCategoryModal()" class="flex-1 py-3 border border-outline-variant rounded-xl text-label-md text-on-surface-variant hover:bg-surface-container-low font-medium">Cancel</button>
+      <button onclick="saveCategory()" class="flex-1 py-3 bg-secondary text-on-secondary rounded-xl text-label-md font-bold hover:bg-secondary/90 shadow-md">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Notification panel -->
+<div id="notif-panel" class="hidden fixed right-4 top-20 bg-white border border-outline-variant rounded-xl shadow-xl w-80 z-50">
+  <div class="p-4 border-b border-outline-variant flex justify-between items-center">
+    <h3 class="text-label-md font-bold text-on-surface">Notifications</h3>
+    <button onclick="toggleNotifications()" class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">close</span></button>
+  </div>
+  <div id="notif-list" class="p-2 max-h-80 overflow-y-auto"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  APPLICATION JAVASCRIPT                                               -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ─── Config ────────────────────────────────────────────────────────────────
+const API = '/api';
+
+// ─── State ─────────────────────────────────────────────────────────────────
+let state = {
+  token: localStorage.getItem('tf_token') || null,
+  user: null,
+  tasks: [],
+  categories: [],
+  stats: null,
+  currentView: 'dashboard',
+  currentFilter: 'all',
+  currentCategoryFilter: '',
+  searchQuery: '',
+  focusMode: false,
+  aiSuggestion: null,   // last AI analysis result
+  aiContext: null,      // which input triggered it: 'dash' | 'active' | 'modal'
+  editingTaskId: null,
+  selectedCatColor: '#0051d5',
+};
+
+// ─── API helpers ────────────────────────────────────────────────────────────
+
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+  if (state.token) opts.headers['Authorization'] = `Bearer ${state.token}`;
+  if (body) opts.body = JSON.stringify(body);
+
+  const res = await fetch(API + path, opts);
+  const data = await res.json().catch(() => ({}));
+
+  if (res.status === 401) {
+    handleLogout();
+    throw new Error('Session expired');
+  }
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+// ─── Auth ───────────────────────────────────────────────────────────────────
+
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+  document.getElementById('register-form').classList.toggle('hidden', isLogin);
+  document.getElementById('tab-login').className = `flex-1 py-2 text-label-md rounded-lg font-semibold transition-all ${isLogin ? 'bg-white shadow-sm text-secondary' : 'text-on-surface-variant'}`;
+  document.getElementById('tab-register').className = `flex-1 py-2 text-label-md rounded-lg font-semibold transition-all ${!isLogin ? 'bg-white shadow-sm text-secondary' : 'text-on-surface-variant'}`;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  const btn = document.getElementById('login-btn');
+  const errEl = document.getElementById('login-error');
+
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  errEl.classList.add('hidden');
+
+  try {
+    const data = await api('POST', '/auth/login', { email, password });
+    state.token = data.token;
+    state.user = data.user;
+    localStorage.setItem('tf_token', data.token);
+    bootApp();
+  } catch (err) {
+    errEl.textContent = err.message; errEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const name = document.getElementById('reg-name').value;
+  const email = document.getElementById('reg-email').value;
+  const password = document.getElementById('reg-password').value;
+  const btn = document.getElementById('reg-btn');
+  const errEl = document.getElementById('reg-error');
+
+  btn.disabled = true; btn.textContent = 'Creating account…';
+  errEl.classList.add('hidden');
+
+  try {
+    const data = await api('POST', '/auth/register', { name, email, password });
+    state.token = data.token;
+    state.user = data.user;
+    localStorage.setItem('tf_token', data.token);
+    bootApp();
+    showToast('Welcome to TaskFlow! 🎉', 'success');
+  } catch (err) {
+    errEl.textContent = err.message; errEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create Account';
+  }
+}
+
+function handleLogout() {
+  state.token = null; state.user = null;
+  localStorage.removeItem('tf_token');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+function togglePasswordVis(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const icon = btn.querySelector('.material-symbols-outlined');
+  if (inp.type === 'password') { inp.type = 'text'; icon.textContent = 'visibility_off'; }
+  else { inp.type = 'password'; icon.textContent = 'visibility'; }
+}
+
+// ─── App boot ───────────────────────────────────────────────────────────────
+
+async function bootApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').classList.remove('hidden');
+
+  if (!state.user && state.token) {
+    try {
+      const data = await api('GET', '/auth/me');
+      state.user = data.user;
+    } catch { handleLogout(); return; }
+  }
+
+  updateUserUI();
+  await Promise.all([loadCategories(), loadTasks(), loadStats()]);
+  showView('dashboard');
+  checkOverdueTasks();
+}
+
+function updateUserUI() {
+  if (!state.user) return;
+  document.getElementById('user-initials').textContent = state.user.avatar_initials || 'U';
+  document.getElementById('menu-user-name').textContent = state.user.name || 'User';
+  document.getElementById('menu-user-email').textContent = state.user.email || '';
+}
+
+// ─── Data loading ────────────────────────────────────────────────────────────
+
+async function loadTasks() {
+  const params = new URLSearchParams();
+  if (state.searchQuery) params.set('search', state.searchQuery);
+  const data = await api('GET', `/tasks?${params}`);
+  state.tasks = data.tasks || [];
+  renderAllViews();
+}
+
+async function loadCategories() {
+  const data = await api('GET', '/categories');
+  state.categories = data.categories || [];
+  renderCategorySelects();
+  renderSidebarCategories();
+}
+
+async function loadStats() {
+  const data = await api('GET', '/tasks/stats');
+  state.stats = data.stats;
+  renderStats();
+}
+
+// ─── Views ───────────────────────────────────────────────────────────────────
+
+function showView(view) {
+  event && event.preventDefault && event.preventDefault();
+  state.currentView = view;
+
+  // Update view visibility
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${view}`).classList.add('active');
+
+  // Update nav links
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.remove('text-secondary','font-bold','border-b-2','border-secondary','pb-1');
+    l.classList.add('text-on-surface-variant');
+  });
+  const navEl = document.getElementById(`nav-${view}`);
+  if (navEl) {
+    navEl.classList.remove('text-on-surface-variant');
+    navEl.classList.add('text-secondary','font-bold','border-b-2','border-secondary','pb-1');
+  }
+
+  // Update sidebar
+  document.querySelectorAll('[id^="sb-"]').forEach(b => {
+    b.className = 'sidebar-link flex items-center gap-md px-md py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high w-full text-left';
+  });
+  const sbEl = document.getElementById(`sb-${view}`);
+  if (sbEl) sbEl.className = 'sidebar-link flex items-center gap-md px-md py-3 rounded-xl bg-secondary-container text-on-secondary-container font-bold w-full text-left';
+
+  // Update mobile nav
+  document.querySelectorAll('.mob-nav').forEach(b => { b.className = 'mob-nav flex flex-col items-center gap-0.5 text-on-surface-variant'; });
+  const mobEl = document.getElementById(`mob-${view}`);
+  if (mobEl) mobEl.className = 'mob-nav flex flex-col items-center gap-0.5 text-secondary font-bold';
+
+  // Refresh view-specific data
+  renderAllViews();
+  if (view !== 'dashboard') loadStats();
+}
+
+// ─── Render ──────────────────────────────────────────────────────────────────
+
+function renderAllViews() {
+  renderDashboard();
+  renderActiveView();
+  renderCompletedView();
+}
+
+function getFilteredTasks(status) {
+  return state.tasks.filter(t => {
+    if (status && t.status !== status) return false;
+    if (state.currentFilter !== 'all' && t.priority !== state.currentFilter) return false;
+    if (state.currentCategoryFilter && String(t.category_id) !== String(state.currentCategoryFilter)) return false;
+    if (state.searchQuery) {
+      const q = state.searchQuery.toLowerCase();
+      return t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q);
+    }
+    return true;
+  });
+}
+
+function renderDashboard() {
+  const allTasks = getFilteredTasks();
+  const listEl = document.getElementById('task-list-dash');
+  const emptyEl = document.getElementById('empty-dash');
+
+  if (allTasks.length === 0) {
+    listEl.innerHTML = '';
+    emptyEl.classList.remove('hidden'); emptyEl.classList.add('flex');
+  } else {
+    emptyEl.classList.add('hidden'); emptyEl.classList.remove('flex');
+    listEl.innerHTML = allTasks.map(t => taskCardHTML(t, 'dash')).join('');
+  }
+
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t => t.status === 'completed').length;
+  const active = total - done;
+  document.getElementById('dash-subtitle').textContent =
+    active > 0 ? `You have ${active} task${active !== 1 ? 's' : ''} remaining.` : 'All tasks completed! 🎉';
+}
+
+function renderActiveView() {
+  const active = getFilteredTasks('active');
+  const listEl = document.getElementById('task-list-active');
+  const emptyEl = document.getElementById('empty-active');
+  const total = state.tasks.filter(t => t.status === 'active').length;
+  const totalAll = state.tasks.length;
+
+  const pct = totalAll > 0 ? Math.round(((totalAll - total) / totalAll) * 100) : 0;
+  document.getElementById('active-progress').style.width = pct + '%';
+  document.getElementById('active-count').textContent = `${total} item${total !== 1 ? 's' : ''} remaining`;
+
+  if (active.length === 0) {
+    listEl.innerHTML = '';
+    emptyEl.classList.remove('hidden'); emptyEl.classList.add('flex');
+  } else {
+    emptyEl.classList.add('hidden'); emptyEl.classList.remove('flex');
+    listEl.innerHTML = active.map(t => taskCardHTML(t, 'active')).join('');
+  }
+}
+
+function renderCompletedView() {
+  const completed = state.tasks.filter(t => t.status === 'completed');
+  const listEl = document.getElementById('task-list-completed');
+  const emptyEl = document.getElementById('empty-completed');
+
+  // Update stats
+  const today = new Date().toISOString().split('T')[0];
+  const completedToday = completed.filter(t => t.completed_at && t.completed_at.startsWith(today)).length;
+  document.getElementById('comp-today').textContent = completedToday;
+  document.getElementById('comp-total').textContent = completed.length;
+  if (state.stats) document.getElementById('comp-streak').textContent = state.stats.streak || 0;
+
+  if (completed.length === 0) {
+    listEl.innerHTML = '';
+    emptyEl.classList.remove('hidden'); emptyEl.classList.add('flex');
+    return;
+  }
+
+  emptyEl.classList.add('hidden'); emptyEl.classList.remove('flex');
+
+  // Group by date
+  const groups = {};
+  completed.forEach(t => {
+    const d = t.completed_at ? t.completed_at.split('T')[0] : t.created_at.split('T')[0];
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(t);
+  });
+
+  const todayStr = new Date().toISOString().split('T')[0];
+  const yesterdayStr = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+  function groupLabel(dateStr) {
+    if (dateStr === todayStr) return 'Today';
+    if (dateStr === yesterdayStr) return 'Yesterday';
+    return new Date(dateStr).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  }
+
+  const sorted = Object.keys(groups).sort().reverse();
+  listEl.innerHTML = sorted.map(dateStr => `
+    <div class="mb-md">
+      <h3 class="text-label-sm text-outline uppercase tracking-widest px-md mb-sm font-bold">${groupLabel(dateStr)}</h3>
+      ${groups[dateStr].map(t => completedCardHTML(t)).join('')}
+    </div>
+  `).join('');
+}
+
+function taskCardHTML(task, view) {
+  const isCompleted = task.status === 'completed';
+  const priorityClass = isCompleted ? '' : `priority-${task.priority}`;
+  const newStatus   = isCompleted ? 'active' : 'completed';
+
+  const catBadge = task.category_name
+    ? `<span class="px-2 py-0.5 rounded-full text-label-sm font-semibold" style="background:${task.category_color || '#dbe1ff'}22;color:${task.category_color || '#0051d5'}">${escHtml(task.category_name)}</span>`
+    : '';
+
+  const dueBadge = task.due_date
+    ? `<span class="text-label-sm text-on-surface-variant flex items-center gap-1">
+         <span class="material-symbols-outlined" style="font-size:14px">schedule</span>
+         ${escHtml(formatDue(task.due_date))}
+       </span>`
+    : '';
+
+  const priorityBadge = task.priority === 'high'
+    ? `<span class="px-2 py-0.5 rounded-full text-label-sm bg-error-container text-on-error-container font-bold">High Priority</span>`
+    : '';
+
+  // Checkbox — larger hit target (32x32) so it's easy to click
+  const checkBtn = isCompleted
+    ? `<button class="task-check w-8 h-8 rounded-lg bg-on-tertiary-container border-2 border-on-tertiary-container flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity flex-shrink-0"
+         data-id="${task.id}" data-status="${newStatus}" title="Mark as active">
+         <span class="material-symbols-outlined text-white" style="font-size:18px;font-variation-settings:'FILL' 1">check</span>
+       </button>`
+    : `<button class="task-check w-8 h-8 rounded-lg border-2 border-outline-variant hover:border-secondary hover:bg-secondary/10 transition-all flex items-center justify-center cursor-pointer flex-shrink-0"
+         data-id="${task.id}" data-status="${newStatus}" title="Mark as complete">
+       </button>`;
+
+  const cardBg = isCompleted ? 'bg-surface-container-low opacity-70' : 'bg-surface-container-lowest';
+
+  return `
+    <div class="task-card flex items-center justify-between p-lg ${cardBg} rounded-xl border border-outline-variant ${priorityClass}"
+         id="task-${task.id}"
+         onmouseenter="this.querySelector('.task-actions').style.opacity='1'"
+         onmouseleave="this.querySelector('.task-actions').style.opacity='0'">
+      <div class="flex items-center gap-md flex-1 min-w-0">
+        ${checkBtn}
+        <div class="flex flex-col min-w-0 flex-1">
+          <span class="font-body-md text-on-surface font-semibold truncate ${isCompleted ? 'line-through opacity-60' : ''}">${escHtml(task.title)}</span>
+          ${task.description ? `<p class="text-label-sm text-on-surface-variant truncate mt-0.5">${escHtml(task.description)}</p>` : ''}
+          <div class="flex items-center gap-sm mt-1 flex-wrap">
+            ${catBadge}${priorityBadge}${dueBadge}
+          </div>
+        </div>
+      </div>
+      <div class="task-actions flex items-center gap-sm shrink-0 ml-3 transition-opacity" style="opacity:0">
+        <button onclick="openEditModal(${task.id})"
+          class="p-2 text-on-surface-variant hover:text-secondary hover:bg-surface-container-low rounded-lg transition-all" title="Edit">
+          <span class="material-symbols-outlined" style="font-size:18px">edit</span>
+        </button>
+        <button onclick="deleteTask(${task.id})"
+          class="p-2 text-on-surface-variant hover:text-error hover:bg-error-container/30 rounded-lg transition-all" title="Delete">
+          <span class="material-symbols-outlined" style="font-size:18px">delete</span>
+        </button>
+      </div>
+    </div>`;
+
+}
+
+function completedCardHTML(task) {
+  const catBadge = task.category_name
+    ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-tight" style="background:${task.category_color || '#dbe1ff'}22;color:${task.category_color || '#0051d5'}">${task.category_name}</span>`
+    : '';
+  const timeStr = task.completed_at ? new Date(task.completed_at).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) : '';
+
+  return `
+    <div class="task-card-shadow flex items-center gap-md p-md bg-white border border-outline-variant/50 rounded-xl opacity-75 hover:opacity-100 transition-all mb-sm" id="task-${task.id}"
+         onmouseenter="this.querySelector('.comp-del').style.opacity='1'"
+         onmouseleave="this.querySelector('.comp-del').style.opacity='0'">
+      <div class="w-6 h-6 flex items-center justify-center bg-tertiary-fixed-dim text-white rounded-lg shrink-0">
+        <span class="material-symbols-outlined" style="font-size:16px;font-variation-settings:'FILL' 1">check</span>
+      </div>
+      <div class="flex-grow min-w-0">
+        <h4 class="text-body-md text-on-surface-variant line-through truncate">${escHtml(task.title)}</h4>
+        <div class="flex items-center gap-md mt-xs flex-wrap">
+          ${timeStr ? `<span class="text-label-sm text-outline flex items-center gap-xs"><span class="material-symbols-outlined" style="font-size:14px">calendar_today</span>${escHtml(timeStr)}</span>` : ''}
+          ${catBadge}
+        </div>
+      </div>
+      <button onclick="deleteTask(${task.id})" class="comp-del text-outline hover:text-error transition-all shrink-0 p-1" style="opacity:0">
+        <span class="material-symbols-outlined" style="font-size:18px">delete</span>
+      </button>
+    </div>`;
+}
+
+// ─── Stats rendering ──────────────────────────────────────────────────────────
+
+function renderStats() {
+  if (!state.stats) return;
+  const s = state.stats;
+
+  document.getElementById('stat-rate').textContent = s.completionRate + '%';
+  document.getElementById('stat-streak').textContent = s.streak;
+  document.getElementById('global-progress').style.width = s.completionRate + '%';
+
+  // Overdue badge
+  const badge = document.getElementById('stat-overdue-badge');
+  if (s.overdue > 0) {
+    badge.textContent = `${s.overdue} overdue`; badge.classList.remove('hidden');
+  } else { badge.classList.add('hidden'); }
+
+  // Upcoming
+  if (s.upcoming) {
+    document.getElementById('stat-upcoming-title').textContent = s.upcoming.title;
+    document.getElementById('stat-upcoming-time').textContent = formatDue(s.upcoming.due_date);
+  } else {
+    document.getElementById('stat-upcoming-title').textContent = 'Nothing upcoming';
+    document.getElementById('stat-upcoming-time').textContent = '';
+  }
+
+  // Total
+  document.getElementById('stat-total').textContent = `${s.completed}/${s.total} completed`;
+
+  // Weekly chart
+  if (s.weekly) renderWeeklyChart(s.weekly);
+
+  // Notification badge
+  if (s.overdue > 0) document.getElementById('notif-badge').classList.remove('hidden');
+  else document.getElementById('notif-badge').classList.add('hidden');
+
+  // Notification panel content
+  buildNotifPanel(s);
+}
+
+function renderWeeklyChart(weekly) {
+  const max = Math.max(...weekly.map(d => d.count), 1);
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const chartEl = document.getElementById('weekly-chart');
+  const labelsEl = document.getElementById('weekly-labels');
+
+  chartEl.innerHTML = weekly.map(d => {
+    const pct = Math.round((d.count / max) * 100);
+    const dayName = days[new Date(d.date + 'T12:00:00').getDay()];
+    return `<div class="flex-1 flex flex-col items-center gap-1 group">
+      <span class="text-label-sm text-on-surface-variant font-bold opacity-0 group-hover:opacity-100 transition-opacity">${d.count}</span>
+      <div class="w-full rounded-t-lg bg-secondary/20 relative overflow-hidden" style="height:80px">
+        <div class="chart-bar absolute bottom-0 left-0 right-0 bg-secondary rounded-t-lg" style="height:${pct}%"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  labelsEl.innerHTML = weekly.map(d => {
+    const dayName = days[new Date(d.date + 'T12:00:00').getDay()];
+    return `<span class="flex-1 text-center text-label-sm text-on-surface-variant">${dayName}</span>`;
+  }).join('');
+}
+
+function renderCategorySelects() {
+  const cats = state.categories;
+  const opts = cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+  ['task-cat-dash', 'modal-category', 'cat-filter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isFilter = id === 'cat-filter';
+    el.innerHTML = `<option value="">${isFilter ? 'All Categories' : 'None'}</option>` + opts;
+  });
+}
+
+function renderSidebarCategories() {
+  const el = document.getElementById('sidebar-categories');
+  el.innerHTML = state.categories.map(c => `
+    <button onclick="filterByCategory('${c.id}')" class="sidebar-link flex items-center gap-md px-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high w-full text-left group">
+      <span class="w-3 h-3 rounded-full shrink-0" style="background:${c.color}"></span>
+      <span class="text-label-md flex-1">${escHtml(c.name)}</span>
+      ${!c.is_system ? `<button onclick="event.stopPropagation();deleteCategory(${c.id})" class="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-error transition-all p-0.5">
+        <span class="material-symbols-outlined" style="font-size:14px">close</span>
+      </button>` : ''}
+    </button>
+  `).join('');
+}
+
+// ─── Task operations ──────────────────────────────────────────────────────────
+
+async function addTask(context) {
+  const inputEl = document.getElementById(context === 'dash' ? 'task-input-dash' : 'task-input-active');
+  const title = inputEl.value.trim();
+  if (!title) { inputEl.focus(); return; }
+
+  let priority = 'medium', categoryId = null, dueDate = null;
+
+  // Use AI suggestion if available for this context
+  if (state.aiSuggestion && state.aiContext === context) {
+    priority = state.aiSuggestion.priority;
+    const suggestedCat = state.categories.find(c => c.name === state.aiSuggestion.category);
+    categoryId = suggestedCat?.id || null;
+    dueDate = state.aiSuggestion.due_date || null;
+  }
+
+  // Dashboard has explicit selectors
+  if (context === 'dash') {
+    const catEl = document.getElementById('task-cat-dash');
+    const dateEl = document.getElementById('task-date-dash');
+    if (catEl?.value) categoryId = parseInt(catEl.value);
+    if (dateEl?.value) dueDate = new Date(dateEl.value).toISOString();
+  }
+
+  try {
+    inputEl.disabled = true;
+    const data = await api('POST', '/tasks', { title, priority, category_id: categoryId, due_date: dueDate });
+    state.tasks.unshift(data.task);
+    inputEl.value = '';
+    dismissAiSuggestion(context);
+    if (context === 'dash') {
+      document.getElementById('task-cat-dash').value = '';
+      document.getElementById('task-date-dash').value = '';
+    }
+    renderAllViews();
+    await loadStats();
+    showToast('Task added! 🤖 AI analyzed it', 'success');
+    // Animate only the newly added card (top of list)
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`task-${data.task.id}`);
+      if (el) {
+        el.style.animation = 'slideIn 0.3s ease forwards';
+        setTimeout(() => { if (el) el.style.animation = ''; }, 350);
+      }
+    });
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    inputEl.disabled = false; inputEl.focus();
+  }
+}
+
+async function toggleTask(id, newStatus) {
+  // Immediate visual feedback — flip the checkbox appearance right away
+  const cardEl = document.getElementById(`task-${id}`);
+  if (cardEl) {
+    const btn = cardEl.querySelector('.task-check');
+    if (btn) {
+      btn.style.pointerEvents = 'none'; // prevent double-click
+      btn.style.opacity = '0.5';
+    }
+  }
+
+  try {
+    const data = await api('PUT', `/tasks/${id}`, { status: newStatus });
+    const idx = state.tasks.findIndex(t => t.id === id);
+    if (idx !== -1) state.tasks[idx] = data.task;
+
+    // Slide-out animation before re-render
+    const el = document.getElementById(`task-${id}`);
+    if (el) {
+      el.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(16px)';
+      await new Promise(r => setTimeout(r, 200));
+    }
+
+    renderAllViews();
+    await loadStats();
+
+    if (newStatus === 'completed') showToast('Task completed! ✅', 'success');
+    else showToast('Task reopened', 'info');
+  } catch (err) {
+    // Restore on failure
+    if (cardEl) {
+      const btn = cardEl.querySelector('.task-check');
+      if (btn) { btn.style.pointerEvents = ''; btn.style.opacity = ''; }
+    }
+    showToast(err.message, 'error');
+  }
+}
+
+async function deleteTask(id) {
+  if (!confirm('Delete this task?')) return;
+  try {
+    const el = document.getElementById(`task-${id}`);
+    if (el) { el.classList.add('task-card-leave'); await new Promise(r => setTimeout(r, 200)); }
+
+    await api('DELETE', `/tasks/${id}`);
+    state.tasks = state.tasks.filter(t => t.id !== id);
+    renderAllViews();
+    await loadStats();
+    showToast('Task deleted', 'info');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// ─── Task Modal ───────────────────────────────────────────────────────────────
+
+function openAddModal() {
+  state.editingTaskId = null;
+  document.getElementById('task-modal-title').textContent = 'Add Task';
+  document.getElementById('modal-title').value = '';
+  document.getElementById('modal-desc').value = '';
+  document.getElementById('modal-priority').value = 'medium';
+  document.getElementById('modal-category').value = '';
+  document.getElementById('modal-due').value = '';
+  document.getElementById('modal-task-id').value = '';
+  document.getElementById('modal-ai-hint').classList.add('hidden');
+  document.getElementById('task-modal').classList.add('open');
+  setTimeout(() => document.getElementById('modal-title').focus(), 100);
+}
+
+function openEditModal(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  state.editingTaskId = id;
+  document.getElementById('task-modal-title').textContent = 'Edit Task';
+  document.getElementById('modal-title').value = task.title;
+  document.getElementById('modal-desc').value = task.description || '';
+  document.getElementById('modal-priority').value = task.priority;
+  document.getElementById('modal-category').value = task.category_id || '';
+  document.getElementById('modal-due').value = task.due_date ? new Date(task.due_date).toISOString().slice(0,16) : '';
+  document.getElementById('modal-task-id').value = id;
+  document.getElementById('modal-ai-hint').classList.add('hidden');
+  document.getElementById('task-modal').classList.add('open');
+}
+
+function closeTaskModal() {
+  document.getElementById('task-modal').classList.remove('open');
+  state.editingTaskId = null;
+}
+
+async function saveTask() {
+  const title = document.getElementById('modal-title').value.trim();
+  if (!title) { document.getElementById('modal-title').focus(); return; }
+
+  const body = {
+    title,
+    description: document.getElementById('modal-desc').value.trim(),
+    priority: document.getElementById('modal-priority').value,
+    category_id: document.getElementById('modal-category').value ? parseInt(document.getElementById('modal-category').value) : null,
+    due_date: document.getElementById('modal-due').value ? new Date(document.getElementById('modal-due').value).toISOString() : null,
+  };
+
+  try {
+    if (state.editingTaskId) {
+      const data = await api('PUT', `/tasks/${state.editingTaskId}`, body);
+      const idx = state.tasks.findIndex(t => t.id === state.editingTaskId);
+      if (idx !== -1) state.tasks[idx] = data.task;
+      showToast('Task updated!', 'success');
+    } else {
+      const data = await api('POST', '/tasks', body);
+      state.tasks.unshift(data.task);
+      showToast('Task created! 🤖', 'success');
+    }
+    closeTaskModal();
+    renderAllViews();
+    await loadStats();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// ─── AI Analysis ──────────────────────────────────────────────────────────────
+
+let aiDebounce;
+function triggerAI(context) {
+  clearTimeout(aiDebounce);
+  const inputEl = document.getElementById(context === 'dash' ? 'task-input-dash' : (context === 'active' ? 'task-input-active' : 'modal-title'));
+  const title = inputEl.value.trim();
+  if (title.length < 5) { dismissAiSuggestion(context); return; }
+
+  aiDebounce = setTimeout(async () => {
+    try {
+      const data = await api('POST', '/ai/analyze', { title });
+      state.aiSuggestion = data.analysis;
+      state.aiContext = context;
+      showAiSuggestion(context, data.analysis);
+    } catch { /* silent */ }
+  }, 600);
+}
+
+// Wire up input events
+document.addEventListener('DOMContentLoaded', () => {
+  const dInp = document.getElementById('task-input-dash');
+  const aInp = document.getElementById('task-input-active');
+  if (dInp) dInp.addEventListener('input', () => triggerAI('dash'));
+  if (aInp) aInp.addEventListener('input', () => triggerAI('active'));
+});
+
+function triggerModalAI() {
+  clearTimeout(aiDebounce);
+  const title = document.getElementById('modal-title').value.trim();
+  if (title.length < 5) { document.getElementById('modal-ai-hint').classList.add('hidden'); return; }
+  aiDebounce = setTimeout(async () => {
+    try {
+      const data = await api('POST', '/ai/analyze', { title });
+      const hint = document.getElementById('modal-ai-hint');
+      const text = document.getElementById('modal-ai-text');
+      const analysis = data.analysis;
+      let msg = `Priority: ${analysis.priority}`;
+      if (analysis.category) msg += ` · Category: ${analysis.category}`;
+      if (analysis.due_date) msg += ` · Due: ${formatDue(analysis.due_date)}`;
+      text.textContent = msg;
+      hint.classList.remove('hidden');
+      // Auto-apply
+      document.getElementById('modal-priority').value = analysis.priority;
+      if (analysis.category) {
+        const cat = state.categories.find(c => c.name === analysis.category);
+        if (cat) document.getElementById('modal-category').value = cat.id;
+      }
+    } catch { /* silent */ }
+  }, 600);
+}
+
+function showAiSuggestion(context, analysis) {
+  const panel = document.getElementById(`ai-suggestion-${context}`);
+  if (!panel) return;
+
+  const priorityColors = { high: '#ffdad6', medium: '#dbe1ff', low: '#d0f5e8' };
+  const priorityTextColors = { high: '#93000a', medium: '#003ea8', low: '#005236' };
+
+  const prEl = document.getElementById(`ai-priority-${context}`);
+  const catEl = document.getElementById(`ai-category-${context}`);
+  const dateEl = context === 'dash' ? document.getElementById('ai-date-dash') : null;
+
+  prEl.textContent = `${analysis.priority === 'high' ? '🔴' : analysis.priority === 'low' ? '🟢' : '🔵'} ${analysis.priority} priority`;
+  prEl.style.background = priorityColors[analysis.priority];
+  prEl.style.color = priorityTextColors[analysis.priority];
+
+  if (catEl) {
+    catEl.textContent = analysis.category ? `📁 ${analysis.category}` : '';
+    catEl.style.display = analysis.category ? '' : 'none';
+  }
+  if (dateEl) {
+    dateEl.textContent = analysis.due_date ? `📅 ${formatDue(analysis.due_date)}` : '';
+  }
+
+  panel.classList.remove('hidden');
+  panel.classList.add('flex');
+}
+
+function applyAiSuggestion(context) {
+  if (!state.aiSuggestion) return;
+  const a = state.aiSuggestion;
+  if (context === 'dash') {
+    if (a.category) {
+      const cat = state.categories.find(c => c.name === a.category);
+      if (cat) document.getElementById('task-cat-dash').value = cat.id;
+    }
+    if (a.due_date) {
+      const d = new Date(a.due_date);
+      document.getElementById('task-date-dash').value = d.toISOString().split('T')[0];
+    }
+  }
+  dismissAiSuggestion(context);
+  showToast('AI suggestions applied!', 'info');
+}
+
+function dismissAiSuggestion(context) {
+  const panel = document.getElementById(`ai-suggestion-${context}`);
+  if (panel) { panel.classList.add('hidden'); panel.classList.remove('flex'); }
+  if (state.aiContext === context) { state.aiSuggestion = null; state.aiContext = null; }
+}
+
+// ─── Categories ───────────────────────────────────────────────────────────────
+
+function openCategoryModal() {
+  document.getElementById('cat-name').value = '';
+  document.getElementById('cat-color').value = '#0051d5';
+  document.getElementById('cat-color-custom').value = '#0051d5';
+  document.querySelectorAll('.cat-color').forEach(b => b.classList.remove('border-on-surface'));
+  document.getElementById('cat-modal').classList.add('open');
+  setTimeout(() => document.getElementById('cat-name').focus(), 100);
+}
+
+function closeCategoryModal() {
+  document.getElementById('cat-modal').classList.remove('open');
+}
+
+function selectCatColor(color, btn) {
+  state.selectedCatColor = color;
+  document.getElementById('cat-color').value = color;
+  document.querySelectorAll('.cat-color').forEach(b => b.style.boxShadow = '');
+  btn.style.boxShadow = `0 0 0 3px white, 0 0 0 5px ${color}`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const customColor = document.getElementById('cat-color-custom');
+  if (customColor) {
+    customColor.addEventListener('input', (e) => {
+      state.selectedCatColor = e.target.value;
+      document.getElementById('cat-color').value = e.target.value;
+    });
+  }
+});
+
+async function saveCategory() {
+  const name = document.getElementById('cat-name').value.trim();
+  if (!name) { document.getElementById('cat-name').focus(); return; }
+  const color = document.getElementById('cat-color').value || state.selectedCatColor;
+  try {
+    await api('POST', '/categories', { name, color });
+    await loadCategories();
+    closeCategoryModal();
+    showToast(`Category "${name}" created!`, 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function deleteCategory(id) {
+  if (!confirm('Delete this category? Tasks will be unassigned.')) return;
+  try {
+    await api('DELETE', `/categories/${id}`);
+    await loadCategories();
+    await loadTasks();
+    showToast('Category deleted', 'info');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function filterByCategory(catId) {
+  state.currentCategoryFilter = catId;
+  const catEl = document.getElementById('cat-filter');
+  if (catEl) catEl.value = catId;
+  renderAllViews();
+}
+
+// ─── Filtering ────────────────────────────────────────────────────────────────
+
+function setFilter(filter) {
+  state.currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.className = 'filter-btn px-3 py-1 text-label-md rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest';
+  });
+  const btn = document.getElementById(`filter-${filter}`);
+  if (btn) btn.className = 'filter-btn px-3 py-1 text-label-md rounded-full bg-secondary text-on-secondary';
+  renderAllViews();
+}
+
+function setCategoryFilter(val) {
+  state.currentCategoryFilter = val;
+  renderAllViews();
+}
+
+let searchDebounce;
+function handleSearch(val) {
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(async () => {
+    state.searchQuery = val;
+    await loadTasks();
+  }, 300);
+}
+
+// ─── Completed view helpers ───────────────────────────────────────────────────
+
+async function clearAllCompleted() {
+  const completed = state.tasks.filter(t => t.status === 'completed');
+  if (completed.length === 0) return;
+  if (!confirm(`Delete all ${completed.length} completed task(s)? This cannot be undone.`)) return;
+
+  try {
+    await Promise.all(completed.map(t => api('DELETE', `/tasks/${t.id}`)));
+    state.tasks = state.tasks.filter(t => t.status !== 'completed');
+    renderAllViews();
+    await loadStats();
+    showToast('Completed tasks cleared!', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// ─── Focus Mode ───────────────────────────────────────────────────────────────
+
+function toggleFocusMode() {
+  state.focusMode = !state.focusMode;
+  const btn = document.getElementById('focusToggle');
+  const knob = btn.querySelector('span');
+  const sidebar = document.getElementById('sidebar');
+  const wrapper = document.getElementById('main-wrapper');
+
+  if (state.focusMode) {
+    btn.classList.add('bg-secondary'); btn.classList.remove('bg-outline-variant');
+    knob.classList.add('translate-x-5'); knob.classList.remove('translate-x-0');
+    sidebar.style.opacity = '0.08'; sidebar.style.pointerEvents = 'none';
+    document.getElementById('main-content').style.backgroundColor = '#ffffff';
+    showToast('Focus Mode ON 🎯 Distractions minimized', 'info');
+  } else {
+    btn.classList.remove('bg-secondary'); btn.classList.add('bg-outline-variant');
+    knob.classList.remove('translate-x-5'); knob.classList.add('translate-x-0');
+    sidebar.style.opacity = '1'; sidebar.style.pointerEvents = 'auto';
+    document.getElementById('main-content').style.backgroundColor = '';
+    showToast('Focus Mode OFF', 'info');
+  }
+}
+
+// ─── Notifications ────────────────────────────────────────────────────────────
+
+function checkOverdueTasks() {
+  if (!state.stats || state.stats.overdue === 0) return;
+  showToast(`⚠️ You have ${state.stats.overdue} overdue task${state.stats.overdue > 1 ? 's' : ''}`, 'error');
+}
+
+function buildNotifPanel(stats) {
+  const el = document.getElementById('notif-list');
+  const items = [];
+
+  if (stats.overdue > 0) {
+    items.push(`<div class="p-3 rounded-lg bg-error-container/30 mb-2">
+      <p class="text-label-md font-semibold text-error">⚠️ ${stats.overdue} overdue task${stats.overdue > 1 ? 's' : ''}</p>
+      <p class="text-label-sm text-on-surface-variant">Check your active tasks list</p>
+    </div>`);
+  }
+
+  if (stats.upcoming) {
+    items.push(`<div class="p-3 rounded-lg bg-surface-container-low mb-2">
+      <p class="text-label-md font-semibold text-on-surface">📅 Upcoming deadline</p>
+      <p class="text-label-sm text-on-surface-variant">${escHtml(stats.upcoming.title)}</p>
+      <p class="text-label-sm text-secondary">${formatDue(stats.upcoming.due_date)}</p>
+    </div>`);
+  }
+
+  if (stats.streak >= 3) {
+    items.push(`<div class="p-3 rounded-lg bg-surface-container-low mb-2">
+      <p class="text-label-md font-semibold text-on-surface">🔥 ${stats.streak}-day streak!</p>
+      <p class="text-label-sm text-on-surface-variant">Keep it up — you're on a roll!</p>
+    </div>`);
+  }
+
+  el.innerHTML = items.length > 0 ? items.join('') : '<p class="text-label-md text-on-surface-variant p-4 text-center">No notifications</p>';
+}
+
+function toggleNotifications() {
+  const panel = document.getElementById('notif-panel');
+  panel.classList.toggle('hidden');
+}
+
+function toggleUserMenu() {
+  const menu = document.getElementById('user-menu');
+  menu.classList.toggle('hidden');
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#user-menu') && !e.target.closest('#user-avatar-btn')) {
+    document.getElementById('user-menu')?.classList.add('hidden');
+  }
+  if (!e.target.closest('#notif-panel') && !e.target.closest('#notif-btn')) {
+    document.getElementById('notif-panel')?.classList.add('hidden');
+  }
+});
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const icons = { success: 'check_circle', error: 'error', info: 'info' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="material-symbols-outlined fill-icon" style="font-size:18px">${icons[type]}</span><span>${escHtml(message)}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'toastIn 0.3s ease reverse';
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+// ─── Utilities ────────────────────────────────────────────────────────────────
+
+function formatDue(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  const now = new Date();
+  const diffMs = d - now;
+  const diffH = diffMs / 3600000;
+
+  if (diffMs < 0) {
+    const ago = Math.round(-diffMs / 60000);
+    if (ago < 60) return `${ago}m overdue`;
+    if (ago < 1440) return `${Math.round(ago/60)}h overdue`;
+    return `${Math.round(ago/1440)}d overdue`;
+  }
+  if (diffH < 1) return `In ${Math.round(diffH * 60)}m`;
+  if (diffH < 24) return `In ${Math.round(diffH)}h`;
+  if (diffH < 48) return 'Tomorrow';
+  const dayStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return dayStr;
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── Keyboard shortcuts ───────────────────────────────────────────────────────
+
+document.addEventListener('keydown', (e) => {
+  if (!state.token) return;
+  // Ctrl/Cmd + K = focus search
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('global-search')?.focus();
+  }
+  // Ctrl/Cmd + N = new task modal
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+    e.preventDefault();
+    openAddModal();
+  }
+  // Escape = close modals
+  if (e.key === 'Escape') {
+    closeTaskModal();
+    closeCategoryModal();
+    document.getElementById('user-menu')?.classList.add('hidden');
+    document.getElementById('notif-panel')?.classList.add('hidden');
+  }
+  // 1,2,3 = switch views (when not in input)
+  if (!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) {
+    if (e.key === '1') showView('dashboard');
+    if (e.key === '2') showView('active');
+    if (e.key === '3') showView('completed');
+  }
+});
+
+// ─── Event Delegation (for dynamically generated task cards) ──────────────────
+// All task checkboxes (.task-check) bubble up to main-content
+// This guarantees they work even after innerHTML is replaced
+
+document.addEventListener('click', (e) => {
+  // Checkbox toggle
+  const checkBtn = e.target.closest('.task-check');
+  if (checkBtn) {
+    e.stopPropagation();
+    const id = parseInt(checkBtn.dataset.id);
+    const newStatus = checkBtn.dataset.status;
+    if (id && newStatus) toggleTask(id, newStatus);
+    return;
+  }
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+
+
+(async function init() {
+  if (state.token) {
+    try { await bootApp(); }
+    catch { /* token invalid, show auth */ }
+  }
+})();
+</script>
+
+</body>
+</html>

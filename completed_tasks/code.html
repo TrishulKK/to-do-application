@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Completed Tasks - TaskFlow</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error": "#ba1a1a",
+                    "outline": "#76777d",
+                    "on-error": "#ffffff",
+                    "secondary-fixed": "#dbe1ff",
+                    "secondary-fixed-dim": "#b4c5ff",
+                    "secondary-container": "#316bf3",
+                    "primary-fixed": "#dae2fd",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "primary-fixed-dim": "#bec6e0",
+                    "inverse-primary": "#bec6e0",
+                    "on-tertiary-fixed": "#002113",
+                    "on-background": "#0b1c30",
+                    "primary-container": "#131b2e",
+                    "surface-bright": "#f8f9ff",
+                    "surface-container-highest": "#d3e4fe",
+                    "on-surface": "#0b1c30",
+                    "tertiary-fixed": "#6ffbbe",
+                    "secondary": "#0051d5",
+                    "surface": "#f8f9ff",
+                    "surface-container": "#e5eeff",
+                    "surface-container-low": "#eff4ff",
+                    "surface-variant": "#d3e4fe",
+                    "tertiary-container": "#002113",
+                    "inverse-on-surface": "#eaf1ff",
+                    "on-secondary-container": "#fefcff",
+                    "on-primary": "#ffffff",
+                    "on-surface-variant": "#45464d",
+                    "on-error-container": "#93000a",
+                    "on-primary-fixed": "#131b2e",
+                    "error-container": "#ffdad6",
+                    "inverse-surface": "#213145",
+                    "tertiary": "#000000",
+                    "primary": "#000000",
+                    "surface-container-high": "#dce9ff",
+                    "surface-tint": "#565e74",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "surface-dim": "#cbdbf5",
+                    "on-secondary-fixed-variant": "#003ea8",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "on-secondary-fixed": "#00174b",
+                    "on-primary-container": "#7c839b",
+                    "outline-variant": "#c6c6cd",
+                    "on-tertiary-container": "#009668",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "on-secondary": "#ffffff",
+                    "background": "#f8f9ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "container-max": "1024px",
+                    "md": "16px",
+                    "xl": "32px",
+                    "base": "4px",
+                    "sm": "8px",
+                    "lg": "24px",
+                    "gutter": "20px"
+            },
+            "fontFamily": {
+                    "display": ["Hanken Grotesk"],
+                    "label-sm": ["Inter"],
+                    "headline-md": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Hanken Grotesk"],
+                    "label-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Hanken Grotesk"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "display": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #F8FAFC;
+            -webkit-font-smoothing: antialiased;
+        }
+        .task-card-shadow {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .check-filled {
+            font-variation-settings: 'FILL' 1;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #E2E8F0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-background">
+<!-- Top Navigation Bar -->
+<header class="w-full h-16 bg-surface dark:bg-surface-container-highest border-b border-outline-variant dark:border-outline sticky top-0 z-50">
+<div class="flex justify-between items-center max-w-container-max mx-auto px-lg h-full">
+<div class="flex items-center gap-xl">
+<span class="text-headline-md font-headline-md font-bold text-primary dark:text-primary-fixed">TaskFlow</span>
+<nav class="hidden md:flex gap-md font-body-md text-body-md">
+<a class="text-on-surface-variant hover:text-secondary transition-colors cursor-pointer active:opacity-80" href="#">Dashboard</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors cursor-pointer active:opacity-80" href="#">Calendar</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors cursor-pointer active:opacity-80" href="#">Statistics</a>
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-low p-sm rounded-full transition-all">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container-low p-sm rounded-full transition-all">settings</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden cursor-pointer">
+<img class="w-full h-full object-cover" data-alt="Professional headshot of a young creative director in a bright, modern studio. The lighting is soft and even, highlighting clean skin textures and a minimalist white background. The aesthetic is corporate yet approachable, with a palette dominated by soft greys and cool whites." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNgg5cTxbls1NOVtc6Zq7JkxJWLrcK2m3fbSLGJH0afeclJLkwtUqijtv-iS2ZAJeL7ZsmTsn8G57rvtkjzakmuKDt3HyXF_C4ktkklVv5SIe44VfJBBcvX1N_d-1478hGvbWCm_e3nFQmzpOjBW93ubDHQ-1edw-7h5zOqffwtzz816Ux5rRTEo2zGVq25FhUlqfiUfI29JPO7M-jZJnVBW7HW1G6k5Ys8tgD7rCnknNzAaPSNNxl"/>
+</div>
+</div>
+</div>
+</header>
+<div class="max-w-container-max mx-auto flex">
+<!-- Side Navigation Bar (Hidden on Mobile) -->
+<aside class="hidden md:flex flex-col py-lg px-md gap-sm w-64 bg-surface-container-low dark:bg-surface-dim border-r border-outline-variant dark:border-outline h-[calc(100vh-64px)] sticky top-16">
+<div class="mb-lg px-sm">
+<h2 class="text-headline-md font-headline-md text-primary dark:text-primary-fixed">Collections</h2>
+<p class="text-label-md font-label-md text-on-surface-variant">Manage your focus</p>
+</div>
+<nav class="flex flex-col gap-xs flex-grow">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">list</span>
+<span class="font-label-md text-label-md">All Tasks</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">pending_actions</span>
+<span class="font-label-md text-label-md">Active</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm bg-secondary-container text-on-secondary-container rounded-xl font-bold transition-all" href="#">
+<span class="material-symbols-outlined check-filled">task_alt</span>
+<span class="font-label-md text-label-md">Completed</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md">Personal</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">work</span>
+<span class="font-label-md text-label-md">Work</span>
+</a>
+</nav>
+<button class="mt-lg mb-xl w-full py-sm bg-secondary text-on-secondary rounded-xl font-bold hover:bg-secondary-container hover:text-on-secondary-container transition-all text-label-md">
+                New Category
+            </button>
+<div class="mt-auto border-t border-outline-variant pt-md flex flex-col gap-xs">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-xl" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-md text-label-md">Help</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-high rounded-xl" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-lg md:p-xl bg-surface">
+<!-- Header Section -->
+<div class="flex justify-between items-end mb-lg">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-background mb-xs">Completed Tasks</h1>
+<div class="flex items-center gap-sm">
+<div class="h-1 w-32 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full w-full bg-tertiary-fixed-dim"></div>
+</div>
+<span class="text-label-md text-on-surface-variant">100% Productivity Achieved</span>
+</div>
+</div>
+<button class="flex items-center gap-xs px-md py-sm border border-outline-variant text-on-surface-variant rounded-xl hover:bg-error-container hover:text-on-error-container hover:border-error transition-all font-label-md">
+<span class="material-symbols-outlined text-[18px]">delete_sweep</span>
+                    Clear All
+                </button>
+</div>
+<!-- Bento Grid Stats (Contextual) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-md mb-xl">
+<div class="bg-surface-container-lowest p-lg rounded-xl task-card-shadow border border-outline-variant/30 flex flex-col justify-between">
+<span class="text-label-md text-on-surface-variant uppercase tracking-wider">Finished Today</span>
+<div class="flex items-baseline gap-sm mt-md">
+<span class="text-headline-lg font-headline-lg text-on-background">12</span>
+<span class="text-on-tertiary-container text-label-sm">+4 from yesterday</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl task-card-shadow border border-outline-variant/30 flex flex-col justify-between">
+<span class="text-label-md text-on-surface-variant uppercase tracking-wider">Avg. Completion Time</span>
+<div class="flex items-baseline gap-sm mt-md">
+<span class="text-headline-lg font-headline-lg text-on-background">4.2h</span>
+<span class="text-on-surface-variant text-label-sm">per high-priority task</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl task-card-shadow border border-outline-variant/30 relative overflow-hidden">
+<div class="relative z-10">
+<span class="text-label-md text-on-surface-variant uppercase tracking-wider">Streak</span>
+<div class="flex items-baseline gap-sm mt-md">
+<span class="text-headline-lg font-headline-lg text-on-background">15 Days</span>
+</div>
+</div>
+<div class="absolute right-[-10px] bottom-[-10px] opacity-10">
+<span class="material-symbols-outlined text-[80px]">workspace_premium</span>
+</div>
+</div>
+</section>
+<!-- Tasks List -->
+<div class="flex flex-col gap-sm">
+<!-- Group: Today -->
+<div class="mb-md">
+<h3 class="text-label-sm font-label-sm text-outline uppercase tracking-widest px-md mb-sm">Today</h3>
+<!-- Task Item -->
+<div class="group flex items-center gap-md p-md bg-white border border-outline-variant/50 rounded-xl task-card-shadow opacity-70 hover:opacity-100 transition-opacity">
+<div class="w-6 h-6 flex items-center justify-center bg-tertiary-fixed-dim text-white rounded-lg">
+<span class="material-symbols-outlined text-[16px] check-filled">check</span>
+</div>
+<div class="flex-grow">
+<h4 class="font-body-md text-body-md text-on-surface-variant line-through">Quarterly Financial Review with stakeholders</h4>
+<div class="flex items-center gap-md mt-xs">
+<span class="text-label-sm text-outline flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                                    Today, 10:45 AM
+                                </span>
+<span class="px-sm py-[2px] bg-secondary-fixed text-on-secondary-fixed-variant text-[10px] font-bold uppercase rounded tracking-tighter">Work</span>
+</div>
+</div>
+<button class="opacity-0 group-hover:opacity-100 material-symbols-outlined text-outline hover:text-error transition-all">delete</button>
+</div>
+</div>
+<!-- Group: Yesterday -->
+<div class="mb-md">
+<h3 class="text-label-sm font-label-sm text-outline uppercase tracking-widest px-md mb-sm">Yesterday</h3>
+<!-- Task Item -->
+<div class="group flex items-center gap-md p-md bg-white border border-outline-variant/50 rounded-xl task-card-shadow opacity-60 hover:opacity-100 transition-opacity mb-sm">
+<div class="w-6 h-6 flex items-center justify-center bg-tertiary-fixed-dim text-white rounded-lg">
+<span class="material-symbols-outlined text-[16px] check-filled">check</span>
+</div>
+<div class="flex-grow">
+<h4 class="font-body-md text-body-md text-on-surface-variant line-through">Update design system components to v2.4</h4>
+<div class="flex items-center gap-md mt-xs">
+<span class="text-label-sm text-outline flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                                    Yesterday, 4:20 PM
+                                </span>
+<span class="px-sm py-[2px] bg-surface-container-highest text-on-surface-variant text-[10px] font-bold uppercase rounded tracking-tighter">Personal</span>
+</div>
+</div>
+<button class="opacity-0 group-hover:opacity-100 material-symbols-outlined text-outline hover:text-error transition-all">delete</button>
+</div>
+<!-- Task Item -->
+<div class="group flex items-center gap-md p-md bg-white border border-outline-variant/50 rounded-xl task-card-shadow opacity-60 hover:opacity-100 transition-opacity mb-sm">
+<div class="w-6 h-6 flex items-center justify-center bg-tertiary-fixed-dim text-white rounded-lg">
+<span class="material-symbols-outlined text-[16px] check-filled">check</span>
+</div>
+<div class="flex-grow">
+<h4 class="font-body-md text-body-md text-on-surface-variant line-through">Weekly sync with the engineering team</h4>
+<div class="flex items-center gap-md mt-xs">
+<span class="text-label-sm text-outline flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                                    Yesterday, 11:15 AM
+                                </span>
+<span class="px-sm py-[2px] bg-secondary-fixed text-on-secondary-fixed-variant text-[10px] font-bold uppercase rounded tracking-tighter">Work</span>
+</div>
+</div>
+<button class="opacity-0 group-hover:opacity-100 material-symbols-outlined text-outline hover:text-error transition-all">delete</button>
+</div>
+<!-- Task Item -->
+<div class="group flex items-center gap-md p-md bg-white border border-outline-variant/50 rounded-xl task-card-shadow opacity-60 hover:opacity-100 transition-opacity">
+<div class="w-6 h-6 flex items-center justify-center bg-tertiary-fixed-dim text-white rounded-lg">
+<span class="material-symbols-outlined text-[16px] check-filled">check</span>
+</div>
+<div class="flex-grow">
+<h4 class="font-body-md text-body-md text-on-surface-variant line-through">Book flights for Paris design conference</h4>
+<div class="flex items-center gap-md mt-xs">
+<span class="text-label-sm text-outline flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                                    Yesterday, 9:00 AM
+                                </span>
+<span class="px-sm py-[2px] bg-surface-container-highest text-on-surface-variant text-[10px] font-bold uppercase rounded tracking-tighter">Personal</span>
+</div>
+</div>
+<button class="opacity-0 group-hover:opacity-100 material-symbols-outlined text-outline hover:text-error transition-all">delete</button>
+</div>
+</div>
+<!-- Group: Older -->
+<div class="mb-md">
+<h3 class="text-label-sm font-label-sm text-outline uppercase tracking-widest px-md mb-sm">Last Week</h3>
+<div class="group flex items-center gap-md p-md bg-white border border-outline-variant/50 rounded-xl task-card-shadow opacity-50 hover:opacity-100 transition-opacity">
+<div class="w-6 h-6 flex items-center justify-center bg-tertiary-fixed-dim text-white rounded-lg">
+<span class="material-symbols-outlined text-[16px] check-filled">check</span>
+</div>
+<div class="flex-grow">
+<h4 class="font-body-md text-body-md text-on-surface-variant line-through">Draft 2024 Product Roadmap Phase 1</h4>
+<div class="flex items-center gap-md mt-xs">
+<span class="text-label-sm text-outline flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                                    Oct 24, 5:45 PM
+                                </span>
+<span class="px-sm py-[2px] bg-secondary-fixed text-on-secondary-fixed-variant text-[10px] font-bold uppercase rounded tracking-tighter">Work</span>
+</div>
+</div>
+<button class="opacity-0 group-hover:opacity-100 material-symbols-outlined text-outline hover:text-error transition-all">delete</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Background Atmospheric Element (Contextual) -->
+<div class="fixed inset-0 pointer-events-none -z-10 opacity-30">
+<div class="absolute top-[-20%] right-[-10%] w-[500px] h-[500px] bg-secondary-fixed-dim blur-[120px] rounded-full"></div>
+<div class="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-tertiary-fixed blur-[100px] rounded-full"></div>
+</div>
+<script>
+        // Micro-interactions
+        document.querySelectorAll('.group').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                item.classList.remove('opacity-70', 'opacity-60', 'opacity-50');
+            });
+            item.addEventListener('mouseleave', () => {
+                // Return to original opacity based on parent (simplified here)
+                if (item.closest('div[class*="Yesterday"]')) item.classList.add('opacity-60');
+                else if (item.closest('div[class*="Last Week"]')) item.classList.add('opacity-50');
+                else item.classList.add('opacity-70');
+            });
+        });
+
+        // "Clear All" interaction
+        const clearBtn = document.querySelector('button:contains("Clear All")') || Array.from(document.querySelectorAll('button')).find(el => el.textContent.includes('Clear All'));
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to clear all completed tasks? This cannot be undone.')) {
+                    const tasks = document.querySelectorAll('.group');
+                    tasks.forEach((task, index) => {
+                        setTimeout(() => {
+                            task.style.transition = 'all 0.5s ease';
+                            task.style.opacity = '0';
+                            task.style.transform = 'translateX(20px)';
+                            setTimeout(() => task.remove(), 500);
+                        }, index * 100);
+                    });
+                }
+            });
+        }
+    </script>
+</body></html>
